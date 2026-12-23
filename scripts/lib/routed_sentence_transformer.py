@@ -1,9 +1,10 @@
 from contextlib import contextmanager
 
+from bertopic.backend import BaseEmbedder
 from sentence_transformers import SentenceTransformer
 
 
-class RoutedSentenceTransformer:
+class RoutedSentenceTransformer(BaseEmbedder):
     """
     SentenceTransformer wrapper that allows switching between document/query encoding with a context manager, used to accommodate asymmetric embedding models.
     Written with the help of Google Gemini.
@@ -13,6 +14,7 @@ class RoutedSentenceTransformer:
         self,
         model: SentenceTransformer,
     ):
+        super().__init__()
         self.model = model
         self._use_query_mode = False
 
@@ -31,6 +33,9 @@ class RoutedSentenceTransformer:
             show_progress_bar=show_progress_bar,
             **kwargs,
         )
+
+    def embed(self, documents: list[str], verbose: bool = False):
+        return self.encode(documents, show_progress_bar=verbose)
 
     @contextmanager
     def query_mode(self):
